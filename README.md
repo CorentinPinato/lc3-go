@@ -5,13 +5,49 @@ A working LC-3 (Little Computer 3) emulator written in Go.
 ## Building
 
 ```bash
-go build -o lc3 .
+go build -o lc3 .          # CLI emulator
+go build -o lc3-tui .       # TUI debugger
 ```
 
 ## Running
 
 ```bash
-./lc3 <program.obj>
+./lc3-tui <program.obj>    # TUI debugger (recommended)
+./lc3 <program.obj>         # CLI emulator
+```
+
+## TUI Debugger
+
+The TUI debugger provides an interactive interface with:
+- **Registers panel** (left): R0-R7 values in hex and signed decimal
+- **Condition codes** (left): N/Z/P flags
+- **Disassembly** (center): 13 instructions around PC, with current instruction highlighted in green and breakpoints in yellow
+- **Memory dump** (center): 16 words starting at `memView` address
+- **Help** (right): available commands
+
+### Keyboard Shortcuts
+
+| Key | Description |
+|-----|-------------|
+| `c` / `run` | Continue execution until halt or breakpoint |
+| `s` / `step` | Step one instruction |
+| `n` / `next` | Step over subroutine call (run until RET) |
+| `b <addr>` | Set breakpoint at address (e.g. `b 3005`) |
+| `d <addr>` | Delete breakpoint at address |
+| `p <addr>` | Change memory view to address |
+| `r` | Reset memory view to x3000 |
+| `up/down` | Navigate command history |
+| `ctrl+c` | Quit |
+
+### Example Session
+
+```
+lc3> b 3002        # set breakpoint
+breakpoint set at x3002
+lc3> c            # run until breakpoint
+lc3> s            # step one instruction
+lc3> p 3100       # view memory at x3100
+lc3> q            # quit
 ```
 
 ## File Format
@@ -48,6 +84,9 @@ emu/
 ├── sign.go     # Sign/zero extension helpers
 ├── loader.go   # Text and binary .obj file loader
 └── emu_test.go # Unit tests
+tui/
+├── view.go     # Styles and disassembly
+└── model.go   # TUI model, commands, layout
 main.go        # CLI entry point
 ```
 

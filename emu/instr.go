@@ -28,11 +28,21 @@ func init() {
 
 func (c *CPU) Run() error {
 	for !c.Halt {
-		inst := c.Fetch()
-		op := inst >> 12
-		if err := handlers[op](c, inst); err != nil {
-			return fmt.Errorf("at PC %04x: %w", c.GetPC()-1, err)
+		if err := c.Step(); err != nil {
+			return err
 		}
+	}
+	return nil
+}
+
+func (c *CPU) Step() error {
+	inst := c.Fetch()
+	op := inst >> 12
+	if handlers[op] == nil {
+		return nil
+	}
+	if err := handlers[op](c, inst); err != nil {
+		return fmt.Errorf("at PC %04x: %w", c.GetPC()-1, err)
 	}
 	return nil
 }

@@ -2,25 +2,18 @@ package main
 
 import (
 	"fmt"
-	"log"
 	"os"
 
-	"github.com/CorentinPinato/lc3-go/emu"
+	"github.com/CorentinPinato/lc3-go/tui"
 )
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Println("Usage: lc3 <program.obj>")
+		fmt.Println("Usage: lc3-tui <program.obj>")
 		os.Exit(1)
 	}
-
-	cpu := emu.NewCPU()
-
-	if err := emu.LoadObj(os.Args[1], cpu.Mem); err != nil {
-		log.Fatalf("load: %v", err)
-	}
-
-	if err := cpu.Run(); err != nil {
-		log.Fatalf("run: %v", err)
+	if err := tui.Run(os.Args[1]); err != nil {
+		fmt.Fprintf(os.Stderr, "error: %v\n", err)
+		os.Exit(1)
 	}
 }
